@@ -340,8 +340,8 @@ button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
       </div>
 
       <div class="form-group full-width">
-        <label for="moreDescription">More Description (Optional)</label>
-        <textarea id="moreDescription" name="moreDescription" dir="auto" maxlength="1000" placeholder="اكتب أي تفاصيل إضافية هنا (عربي أو إنجليزي)..."></textarea>
+        <label for="moreDescription">More Description <span>*</span></label>
+        <textarea id="moreDescription" name="moreDescription" dir="auto" maxlength="1000" placeholder="اكتب التفاصيل الإضافية هنا (عربي أو إنجليزي)..." required></textarea>
       </div>
 
       <div class="full-width">
@@ -843,7 +843,12 @@ form.addEventListener('submit', async (e) => {
     setStatus('Error: لسه محطيتش لينك الـ Web App في كود الـ HTML.', 'error');
     return;
   }
-
+const cleanMoreDesc = moreDescInput.value.trim();
+  if (!cleanMoreDesc) {
+    setStatus('Error: More Description is required.', 'error');
+    moreDescInput.focus();
+    return;
+  }
   const cleanLabeler = labelerNameInput.value.trim();
   const cleanQc = qcNameInput.value.trim();
   const cleanTaskId = taskIdInput.value.trim();
