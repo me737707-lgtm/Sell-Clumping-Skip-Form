@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sell Clumping Skip Form</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: #050b14;
+  color: #fff;
+  padding: 20px;
+}
+.container {
+  background: rgba(10, 25, 47, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  border-radius: 24px;
+  padding: 32px;
+  width: 100%;
+  max-width: 960px;
+  box-shadow: 0 25px 45px rgba(0, 0, 0, 0.45);
+}
+
+h1 { text-align: center; margin-bottom: 5px; font-size: 2rem; font-weight: 700; color: #00D4FF; }
+.prayer-text { text-align: center; margin-bottom: 24px; font-size: 1rem; color: #cbd5e0; font-weight: 600; direction: rtl; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.full-width { grid-column: 1 / -1; }
+.form-group { position: relative; }
+label { display: block; margin-bottom: 6px; font-size: 0.92rem; color: #e2e8f0; font-weight: 600; }
+label span { color: #ff6b6b; }
+input, select, textarea {
+  width: 100%;
+  padding: 11px 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+textarea { min-height: 70px; resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: #00D4FF; background: rgba(0, 212, 255, 0.08); }
+small { color: #94a3b8; font-size: 0.78rem; display: block; margin-top: 4px; }
+select option { background: #0A192F; color: #fff; }
+
+/* Skip Browser Box */
+.skip-browser {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(0, 212, 255, 0.25);
+  border-radius: 14px;
+  padding: 16px;
+}
+.search-bar {
+  margin-bottom: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.search-bar input {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(0, 212, 255, 0.35);
+}
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tab-btn {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab-btn:hover { background: rgba(0, 212, 255, 0.2); color: #fff; }
+.tab-btn.active { background: #00D4FF; color: #050b14; border-color: #00D4FF; }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.cards-grid::-webkit-scrollbar { width: 6px; }
+.cards-grid::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.4); border-radius: 6px; }
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #94a3b8;
+  padding: 18px;
+}
+
+.skip-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.skip-card:hover { border-color: #00D4FF; background: rgba(0, 212, 255, 0.1); transform: translateY(-1px); }
+.skip-card.active {
+  border-color: #00E676;
+  background: rgba(0, 230, 118, 0.14);
+  box-shadow: 0 0 0 1px #00E676;
+}
+.card-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #00D4FF;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.skip-card.active .card-badge { color: #00E676; }
+.card-title { font-size: 0.88rem; font-weight: 700; color: #fff; line-height: 1.25; }
+.card-ar { font-size: 0.78rem; color: #cbd5e1; direction: rtl; text-align: right; line-height: 1.35; }
+
+.preview-box {
+  margin-top: 14px;
+  background: rgba(0, 230, 118, 0.08);
+  border: 1px solid rgba(0, 230, 118, 0.4);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: none;
+}
+.preview-box.visible { display: block; }
+.preview-row { margin-bottom: 6px; font-size: 0.86rem; line-height: 1.45; }
+.preview-row strong { color: #00E676; }
+.preview-ar { direction: rtl; text-align: right; color: #e2e8f0; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.15); }
+
+.hidden-group { display: none; }
+.hidden-group.visible { display: block; }
+.frames-container { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.frame-label { font-size: 0.85rem; color: #00D4FF; }
+.frame-error { color: #ff6b6b; font-size: 0.82rem; margin-top: 6px; min-height: 18px; font-weight: 600; }
+
+button[type="submit"] {
+  width: 100%;
+  padding: 14px;
+  background: #00E676;
+  border: none;
+  border-radius: 10px;
+  color: #050b14;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  margin-top: 6px;
+}
+button[type="submit"]:hover:not(:disabled) { background: #33eb91; }
+button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+
+#status { text-align: center; margin-top: 14px; font-weight: 600; font-size: 0.98rem; min-height: 22px; }
+.success { color: #00E676; }
+.error { color: #ff6b6b; }
+.info { color: #00D4FF; }
+
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(5px);
+  display: none; justify-content: center; align-items: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: #0A192F;
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  padding: 28px; border-radius: 20px;
+  max-width: 540px; width: 92%;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.modal-content h2 { color: #00E676; margin-bottom: 10px; }
+.modal-hint { margin-bottom: 10px; font-size: 0.9rem; color: #cbd5e1; }
+.message-box {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 14px; border-radius: 10px; margin-bottom: 12px;
+  font-size: 1rem; word-wrap: break-word;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff; font-weight: 600;
+  user-select: all;
+}
+.modal-ar {
+  direction: rtl; font-size: 0.9rem; color: #cbd5e1;
+  margin-bottom: 18px; line-height: 1.5;
+}
+.modal-buttons { display: flex; gap: 10px; justify-content: center; }
+.modal-btn { padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; font-size: 0.95rem; }
+.btn-copy { background: #00E676; color: #050b14; }
+.btn-close { background: #ff6b6b; color: #fff; }
+
+@media (max-width: 700px) {
+  .form-grid, .frames-container { grid-template-columns: 1fr; }
+  h1 { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Sell Clumping Skip Form</h1>
+  <p class="prayer-text">❤️ ادعوا لأخونا علي ويكا بالرحمة والمغفرة ❤️</p>
+
+  <form id="taskForm" autocomplete="off">
+    <div class="form-grid">
+      <div class="form-group full-width">
+        <label for="timestamp">Timestamp</label>
+        <input type="text" id="timestamp" name="timestamp" readonly>
+      </div>
+
+      <div class="form-group">
+        <label for="taskLink">Task Link <span>*</span></label>
+        <input type="url" id="taskLink" name="taskLink" placeholder="Paste labeling link here..." required>
+        <small>Auto-fills Task ID &amp; QA fields if QA link</small>
+      </div>
+
+      <div class="form-group">
+        <label for="taskId">Task ID <span>*</span></label>
+        <input type="text" id="taskId" name="taskId" placeholder="Auto-filled ID" required>
+      </div>
+
+      <div class="form-group">
+        <label for="labelerName">Labeler Name <span>*</span></label>
+        <input type="text" id="labelerName" name="labelerName" placeholder="English letters only" required>
+      </div>
+
+      <div class="form-group">
+        <label for="userInput">User <span>*</span></label>
+        <input type="text" id="userInput" name="userInput" placeholder="e.g. me123456 or 123456" required maxlength="8">
+        <small>Allowed: 123456 OR me123456</small>
+      </div>
+
+      <div class="form-group">
+        <label for="qcName">Reviewed by (QC Name) <span>*</span></label>
+        <input type="text" id="qcName" name="qcName" placeholder="English letters only" required>
+      </div>
+
+      <div class="form-group">
+        <label for="shift">Shift <span>*</span></label>
+        <select id="shift" name="shift" required>
+          <option value="" disabled selected>Select Shift...</option>
+          <option value="Morning">Morning</option>
+          <option value="Night">Night</option>
+          <option value="Overnight">Overnight</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="taskType">Task Type <span>*</span></label>
+        <select id="taskType" name="taskType" required>
+          <option value="" disabled selected>Select Type...</option>
+          <option value="Lane Line">Lane Line</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="queueName">Queue Name <span>*</span></label>
+        <select id="queueName" name="queueName" required>
+          <option value="" disabled selected>Select Queue...</option>
+          <option value="sc3_full_scene_lanes_only__sc3_full_scene_lanes_100frames_v4_em4@2.0.0">sc3_full_scene_lanes_only__sc3_full_scene_lanes_100frames_v4_em4@2.0.0</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="modality">Modality <span>*</span></label>
+        <select id="modality" name="modality" required>
+          <option value="" disabled selected>Select Modality...</option>
+          <option value="MSL Map Labeling">MSL Map Labeling</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="passStatus">Pass <span>*</span></label>
+        <select id="passStatus" name="passStatus" required>
+          <option value="" disabled selected>Select Status...</option>
+          <option value="FP">FP</option>
+        </select>
+      </div>
+
+      <!-- Smart Skip Browser -->
+      <div class="form-group full-width skip-browser">
+        <label for="skipSearch">Select Skip Reason (Sell Clumping Skips) <span>*</span></label>
+        <div class="search-bar">
+          <input type="text" id="skipSearch" dir="auto" placeholder="🔍 ابحث بالعربي أو الإنجليزي... (مثال: Roll, كاميرا, semi, مطر, Stop Sign)">
+        </div>
+        <div class="filter-tabs" id="filterTabs">
+          <button type="button" class="tab-btn active" data-cat="all">الكل (37)</button>
+          <button type="button" class="tab-btn" data-cat="not_freeway">Not a Freeway (7)</button>
+          <button type="button" class="tab-btn" data-cat="lidar">Lidar &amp; Sensors (14)</button>
+          <button type="button" class="tab-btn" data-cat="camera">Bad Camera Projection (11)</button>
+          <button type="button" class="tab-btn" data-cat="edge">Map &amp; Tool Issues (5)</button>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+
+        <!-- Frames range if Shift Vertically/Horizontally -->
+        <div id="issuedFramesGroup" class="hidden-group">
+          <div class="frames-container">
+            <div>
+              <label for="frameStart" class="frame-label">From Frame (اختياري)</label>
+              <input type="text" inputmode="numeric" id="frameStart" maxlength="6" placeholder="e.g. 50">
+            </div>
+            <div>
+              <label for="frameEnd" class="frame-label">To Frame (اختياري)</label>
+              <input type="text" inputmode="numeric" id="frameEnd" maxlength="6" placeholder="e.g. 80">
+            </div>
+          </div>
+          <small>Leave both blank to omit frame range, enter only From Frame for a single frame, or enter both (up to 6 digits).</small>
+          <div id="frameError" class="frame-error" role="alert"></div>
+        </div>
+
+        <!-- Live Preview -->
+        <div id="previewBox" class="preview-box">
+          <div class="preview-row"><strong>GULP Skip:</strong> <span id="prevSkip"></span> &nbsp;|&nbsp; <strong>Issue:</strong> <span id="prevIssue"></span></div>
+          <div class="preview-row"><strong>Copy Message:</strong> <span id="prevCopy"></span></div>
+          <div class="preview-ar" id="prevAr"></div>
+        </div>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="moreDescription">More Description (Optional)</label>
+        <textarea id="moreDescription" name="moreDescription" dir="auto" maxlength="1000" placeholder="اكتب أي تفاصيل إضافية هنا (عربي أو إنجليزي)..."></textarea>
+      </div>
+
+      <div class="full-width">
+        <button type="submit" id="submitBtn">Submit Skip Task</button>
+      </div>
+    </div>
+  </form>
+
+  <p id="status" role="status"></p>
+</div>
+
+<div id="customModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-content">
+    <h2 id="modalTitle">Submitted Successfully ✅</h2>
+    <p id="modalHint" class="modal-hint">Copy the message below for GULP:</p>
+    <div id="modalMessage" class="message-box"></div>
+    <div id="modalAr" class="modal-ar"></div>
+    <div class="modal-buttons">
+      <button type="button" id="copyBtn" class="modal-btn btn-copy">Copy Again</button>
+      <button type="button" id="closeBtn" class="modal-btn btn-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// حط لينك الـ Web App بتاعك هنا بعد ما تعمل Deploy لـ code.gs
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYGpkFhpfdkNCv3agAYe9BlZnnyK1DAZY8tsBAAHYI5gyHhiRfVTzJf-C10nAQZL-o/exec";
+
+const SHEET_SKIPS = [
+  // Map & Tool Issues (5)
+  { id: 1, cat: "edge", skip: "Other", issue: "edge case: Map issue", desc: "Map Issue: The surface/elevation data is corrupted, making it impossible to label that section accurately.", ar: "مشكلة في الخريطة: بيانات السطح أو الارتفاع (surface/elevation) بايظة، وده بيخلي رسم أو تصنيف الحارات بدقة في الجزء ده مستحيل." },
+  { id: 2, cat: "edge", skip: "Other", issue: "edge case: Map issue", desc: "Missed information: Map visibility is occluded due to snow, rain, or obstructing objects, preventing accurate lane labeling.", ar: "نقص في البيانات: الرؤية في الخريطة مش واضحة أو متغطية بسبب تلج أو مطر أو عوائق، وده بيمنع تصنيف الحارات بدقة." },
+  { id: 3, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Tool Issue: Lane arrows are floating in the air (above the road surface)", ar: "مشكلة في الأداة (Tool): أسهم الحارات طالعة طايرة في الهواء فوق سطح الطريق." },
+  { id: 4, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Tool Issue: Arrows overlap other dashed lines and extend outside the lane boundaries", ar: "مشكلة في الأداة (Tool): الأسهم داخلة في الخطوط المتقطعة التانية وطالعة بره حدود الحارة." },
+  { id: 5, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Create Lane fails even though the scenario is drawn accurately.", ar: "مشكلة في الأداة (Tool): زرار Create Lane مش شغال أو بيفشل مع إن السيناريو مرسوم صح." },
+
+  // Not a Freeway (7)
+  { id: 6, cat: "not_freeway", skip: "Not a Freeway", issue: "Traffic Lights", desc: "Traffic Lights: Traffic Light present in Lidar range.", ar: "مش طريق سريع: فيه Traffic Light (إشارة مرور) جوه نطاق الـ Lidar." },
+  { id: 7, cat: "not_freeway", skip: "Not a Freeway", issue: "Intersections", desc: "Intersections: Road intersection present in Lidar range.", ar: "مش طريق سريع: فيه تقاطع طرق (Intersection) جوه نطاق الـ Lidar." },
+  { id: 8, cat: "not_freeway", skip: "Not a Freeway", issue: "Driveways", desc: "Driveways", ar: "مش طريق سريع: فيه مداخل عربيات أو ممرات فرعية (Driveways)." },
+  { id: 9, cat: "not_freeway", skip: "Not a Freeway", issue: "Tollbooth", desc: "Tollbooth: Tollbooth present in Lidar range.", ar: "مش طريق سريع: فيه Tollbooth (بوابة كارتة) جوه نطاق الـ Lidar." },
+  { id: 10, cat: "not_freeway", skip: "Not a Freeway", issue: "Pedestrian Crosswalk", desc: "Pedestrian crosswalk present at an intersection.", ar: "مش طريق سريع: فيه ممر مشاة (Pedestrian crosswalk) عند التقاطع." },
+  { id: 11, cat: "not_freeway", skip: "Not a Freeway", issue: "Stop Sign", desc: "AV is stopped at an intersection by a Stop Sign (even on an on/off-ramp).", ar: "مش طريق سريع: العربية (AV) واقفة عند تقاطع بسبب علامة Stop Sign، حتى لو على مطلع أو منزل طريق (on/off-ramp)." },
+  { id: 12, cat: "not_freeway", skip: "Not a Freeway", issue: "Turn Lanes", desc: "Presence of turn lanes on the AV's main road.", ar: "مش طريق سريع: فيه حارات لف أو انعطاف (Turn lanes) على الطريق الرئيسي بتاع العربية (AV)." },
+
+  // Lidar & Sensors (14)
+  { id: 13, cat: "lidar", frames: true, skip: "Lidar Points Shift Vertically", issue: "Lidar Points Shift Vertically", desc: "Lidar points move up and down on frames 50-80.", ar: "تحرك نقاط الـ Lidar لفوق وتحت: نقط الـ Lidar بتتحرك لفوق وتحت (مثلاً في Frames 50-80)." },
+  { id: 14, cat: "lidar", frames: true, skip: "Other", issue: "Lidar Shift Horizontally", desc: "Lidar points move right and left on frames 50-80", ar: "تحرك نقاط الـ Lidar يمين وشمال: نقط الـ Lidar بتتحرك يمين وشمال (مثلاً في Frames 50-80)." },
+  { id: 15, cat: "lidar", skip: "Other", issue: "Lidar Roll Movement", desc: "Lidar points roll or wobble on opposite sides for 1+ frames (~0.15 to 0.25+ meters).", ar: "حركة Roll في الـ Lidar: نقط الـ Lidar بتميل أو بتتهز على الجنبين عكس بعض لمدة Frame واحد أو أكتر (حوالي 0.15 لـ 0.25+ متر)." },
+  { id: 16, cat: "lidar", skip: "Other", issue: "Lidar Moguls", desc: "Moguls: many small, identifiable vertical point movements of moderate to low magnitude (15-20 cm).", ar: "تموجات الـ Lidar (Moguls): حركات صغيرة ومتكررة لفوق وتحت في نقط الـ Lidar بمقدار بسيط أو متوسط (15-20 سم)." },
+  { id: 17, cat: "lidar", skip: "Other", issue: "Craters", desc: "Crater (deep crevasse or hole) present in the AV's path lanes or exit ramp lanes.", ar: "Craters: فيه حفرة غويطة أو فجوة في حارات مسار العربية (AV) أو حارات المخرج (exit ramp)." },
+  { id: 18, cat: "lidar", skip: "Other", issue: "Degraded Lidar Returns", desc: "There is a duplicate of the same objects due to an issue with the sensors", ar: "مشكلة في قرايات الـ Lidar: نفس الأجسام متكررة (duplicate) بسبب مشكلة في الحساسات (sensors)." },
+  { id: 19, cat: "lidar", skip: "Other", issue: "Degraded Lidar Returns", desc: "The point density is low for the sensor (lidar_gt_long_front) or (lidar_gt_short_front)", ar: "مشكلة في قرايات الـ Lidar: كثافة النقط قليلة في حساس (lidar_gt_long_front) أو (lidar_gt_short_front)." },
+  { id: 20, cat: "lidar", skip: "Other", issue: "Generated incorrectly", desc: "Auto-generated lanes overlap or deviate from road markings", ar: "توليد غلط (Generated incorrectly): الحارات اللي اتعملت أوتوماتيك داخلة في علامات الطريق أو بعيدة عنها." },
+  { id: 21, cat: "lidar", skip: "Other", issue: "all sensors", desc: "There are few points in all LiDAR sensors.", ar: "النقط قليلة في كل حساسات الـ LiDAR." },
+  { id: 22, cat: "lidar", skip: "Other", issue: "lidar_gt_long_front", desc: "There are few points in the lidar_gt_long_front Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الأمامي الطويل (lidar_gt_long_front)." },
+  { id: 23, cat: "lidar", skip: "Other", issue: "lidar_gt_long_rear", desc: "There are few points in the lidar_gt_long_rear Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الخلفي الطويل (lidar_gt_long_rear)." },
+  { id: 24, cat: "lidar", skip: "Other", issue: "lidar_gt_short_rear_left", desc: "There are few points in the lidar_gt_short_rear_left Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الخلفي الشمال القصير (lidar_gt_short_rear_left)." },
+  { id: 25, cat: "lidar", skip: "Other", issue: "lidar_gt_short_rear_right", desc: "There are few points in the lidar_gt_short_rear_right Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الخلفي اليمين القصير (lidar_gt_short_rear_right)." },
+  { id: 26, cat: "lidar", skip: "Other", issue: "lidar_main_front", desc: "There are few points in the lidar_main_front Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الأمامي الرئيسي (lidar_main_front)." },
+
+  // Bad Camera Projection (11)
+  { id: 27, cat: "camera", skip: "bad camera projection", issue: "All Cameras", desc: "Bad camera projection in all cameras.", ar: "Projection وحش (تطابق مش مظبوط) في كل الكاميرات." },
+  { id: 28, cat: "camera", skip: "bad camera projection", issue: "Main Narrow Front", desc: "Bad camera projection in Main Narrow Front camera.", ar: "Projection وحش في كاميرا Main Narrow Front." },
+  { id: 29, cat: "camera", skip: "bad camera projection", issue: "Main Wide Front", desc: "Bad camera projection in Main Wide Front camera.", ar: "Projection وحش في كاميرا Main Wide Front." },
+  { id: 30, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear Right", desc: "Bad camera projection in Main Medium Rear Right camera.", ar: "Projection وحش في كاميرا Main Medium Rear Right." },
+  { id: 31, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear", desc: "Bad camera projection in Main Medium Rear camera.", ar: "Projection وحش في كاميرا Main Medium Rear." },
+  { id: 32, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear Left", desc: "Bad camera projection in Main Medium Rear Left camera.", ar: "Projection وحش في كاميرا Main Medium Rear Left." },
+  { id: 33, cat: "camera", skip: "bad camera projection", issue: "Main Narrow Front", desc: "Bad camera projection in Main Narrow Front camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Narrow Front (الـ Overlap أقل من 75% للـ Semi truck)." },
+  { id: 34, cat: "camera", skip: "bad camera projection", issue: "Main Wide Front", desc: "Bad camera projection in Main Wide Front camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Wide Front (الـ Overlap أقل من 75% للـ Semi truck)." },
+  { id: 35, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear Right", desc: "Bad camera projection in Main Medium Rear Right camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Medium Rear Right (الـ Overlap أقل من 75% للـ Semi truck)." },
+  { id: 36, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear", desc: "Bad camera projection in Main Medium Rear camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Medium Rear (الـ Overlap أقل من 75% للـ Semi truck)." },
+  { id: 37, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear Left", desc: "Bad camera projection in Main Medium Rear Left camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Medium Rear Left (الـ Overlap أقل من 75% للـ Semi truck)." }
+];
+
+let currentCat = "all";
+let selectedId = null;
+let copyResetTimer = null;
+let lastFocusedEl = null;
+
+const autoFilledFields = {
+  taskId: false,
+  taskType: false,
+  modality: false,
+  passStatus: false
+};
+
+const form = document.getElementById('taskForm');
+const submitBtn = document.getElementById('submitBtn');
+const timestampInput = document.getElementById('timestamp');
+const taskLinkInput = document.getElementById('taskLink');
+const taskIdInput = document.getElementById('taskId');
+const labelerNameInput = document.getElementById('labelerName');
+const userInput = document.getElementById('userInput');
+const qcNameInput = document.getElementById('qcName');
+const shiftSelect = document.getElementById('shift');
+const taskTypeSelect = document.getElementById('taskType');
+const queueNameSelect = document.getElementById('queueName');
+const modalitySelect = document.getElementById('modality');
+const passSelect = document.getElementById('passStatus');
+const moreDescInput = document.getElementById('moreDescription');
+
+const cardsGrid = document.getElementById('cardsGrid');
+const skipSearch = document.getElementById('skipSearch');
+const filterTabs = document.getElementById('filterTabs');
+const issuedFramesGroup = document.getElementById('issuedFramesGroup');
+const frameStartInput = document.getElementById('frameStart');
+const frameEndInput = document.getElementById('frameEnd');
+const frameError = document.getElementById('frameError');
+const previewBox = document.getElementById('previewBox');
+const prevSkip = document.getElementById('prevSkip');
+const prevIssue = document.getElementById('prevIssue');
+const prevCopy = document.getElementById('prevCopy');
+const prevAr = document.getElementById('prevAr');
+
+const statusPara = document.getElementById('status');
+const customModal = document.getElementById('customModal');
+const modalMessage = document.getElementById('modalMessage');
+const modalAr = document.getElementById('modalAr');
+const modalHint = document.getElementById('modalHint');
+const copyBtn = document.getElementById('copyBtn');
+const closeBtn = document.getElementById('closeBtn');
+
+function getSelectedItem() {
+  return SHEET_SKIPS.find(i => i.id === selectedId) || null;
+}
+
+function validateFrame(input) {
+  input.value = input.value.replace(/\D/g, '').slice(0, 6);
+}
+
+function getFrameState() {
+  const rawStart = frameStartInput.value.trim();
+  const rawEnd = frameEndInput.value.trim();
+
+  if (rawStart === "" && rawEnd === "") {
+    return { valid: true, start: null, end: null, error: "" };
+  }
+  if (rawStart === "" && rawEnd !== "") {
+    return {
+      valid: false,
+      start: null,
+      end: null,
+      error: "Enter From Frame as well, or clear To Frame."
+    };
+  }
+
+  const start = parseInt(rawStart, 10);
+  if (Number.isNaN(start)) {
+    return { valid: false, start: null, end: null, error: "From Frame must be a valid number." };
+  }
+  if (rawEnd === "") {
+    return { valid: true, start, end: null, error: "" };
+  }
+
+  const end = parseInt(rawEnd, 10);
+  if (Number.isNaN(end)) {
+    return { valid: false, start: null, end: null, error: "To Frame must be a valid number." };
+  }
+  if (start > end) {
+    return {
+      valid: false,
+      start,
+      end,
+      error: "From Frame cannot be greater than To Frame."
+    };
+  }
+  return { valid: true, start, end, error: "" };
+}
+
+function buildCopyText(item, frameState) {
+  if (!item) return "";
+  if (!item.frames) return item.desc;
+
+  const state = frameState || getFrameState();
+  const baseDesc = item.desc.replace(/\s+on frames 50-80\.?$/i, "");
+  if (!state.valid || state.start === null) {
+    return baseDesc + ".";
+  }
+  if (state.end === null || state.start === state.end) {
+    return baseDesc + " on frame " + state.start + ".";
+  }
+  return baseDesc + " on frames " + state.start + "-" + state.end + ".";
+}
+
+function buildArabicText(item, frameState) {
+  if (!item) return "";
+  if (!item.frames) return item.ar;
+
+  const state = frameState || getFrameState();
+  const baseAr = item.ar.replace(/\s*\(مثلاً في Frames 50-80\)/, "").replace(/\.$/, "");
+  if (!state.valid || state.start === null) {
+    return baseAr + ".";
+  }
+  if (state.end === null || state.start === state.end) {
+    return baseAr + " (في Frame " + state.start + ").";
+  }
+  return baseAr + " (في Frames " + state.start + "-" + state.end + ").";
+}
+
+function setActiveCategoryTab(cat) {
+  currentCat = cat;
+  Array.from(filterTabs.querySelectorAll('.tab-btn')).forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === cat);
+  });
+}
+
+function renderCards() {
+  const q = skipSearch.value.trim().toLowerCase();
+  const filtered = SHEET_SKIPS.filter(item => {
+    const matchCat = (currentCat === "all") || (item.cat === currentCat);
+    if (!matchCat) return false;
+    if (!q) return true;
+    return (
+      item.skip.toLowerCase().includes(q) ||
+      item.issue.toLowerCase().includes(q) ||
+      item.desc.toLowerCase().includes(q) ||
+      item.ar.toLowerCase().includes(q)
+    );
+  });
+
+  cardsGrid.textContent = "";
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'مفيش نتائج مطابقة للبحث.';
+    cardsGrid.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'skip-card' + (item.id === selectedId ? ' active' : '');
+    const shortTitle = item.desc.includes("75%") ? item.issue + " (<75% Semi)" : item.issue;
+
+    const badge = document.createElement('div');
+    badge.className = 'card-badge';
+    badge.textContent = item.skip;
+
+    const title = document.createElement('div');
+    title.className = 'card-title';
+    title.textContent = shortTitle;
+
+    const ar = document.createElement('div');
+    ar.className = 'card-ar';
+    ar.textContent = item.ar;
+
+    btn.appendChild(badge);
+    btn.appendChild(title);
+    btn.appendChild(ar);
+
+    btn.addEventListener('click', () => {
+      selectedId = item.id;
+      renderCards();
+      updatePreview();
+    });
+    cardsGrid.appendChild(btn);
+  });
+}
+
+function updatePreview() {
+  const item = getSelectedItem();
+  if (!item) {
+    previewBox.classList.remove('visible');
+    issuedFramesGroup.classList.remove('visible');
+    frameError.textContent = "";
+    return;
+  }
+  issuedFramesGroup.classList.toggle('visible', Boolean(item.frames));
+  const frameState = item.frames ? getFrameState() : { valid: true, start: null, end: null, error: "" };
+  frameError.textContent = frameState.valid ? "" : frameState.error;
+  prevSkip.textContent = item.skip;
+  prevIssue.textContent = item.issue;
+  prevCopy.textContent = frameState.valid ? buildCopyText(item, frameState) : "Fix frame range above to generate message.";
+  prevAr.textContent = frameState.valid ? buildArabicText(item, frameState) : item.ar;
+  previewBox.classList.add('visible');
+}
+
+function setTimestamp() {
+  const now = new Date();
+  timestampInput.value = now.toLocaleString('en-US', {
+    timeZone: "Africa/Cairo",
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+  }).replace(',', '');
+}
+
+function resetAutoFillFlags() {
+  autoFilledFields.taskId = false;
+  autoFilledFields.taskType = false;
+  autoFilledFields.modality = false;
+  autoFilledFields.passStatus = false;
+}
+
+function setStatus(msg, type) {
+  statusPara.textContent = msg;
+  statusPara.className = type || '';
+}
+
+function formatNameCase(str) {
+  return str ? str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : "";
+}
+
+function formatUser(rawUser) {
+  if (!rawUser) return { valid: false, value: "" };
+  if (rawUser.startsWith("me")) {
+    const digits = rawUser.substring(2);
+    if (/^\d{6}$/.test(digits)) return { valid: true, value: "me" + digits + "@meti.ai" };
+  } else if (/^\d{6}$/.test(rawUser)) {
+    return { valid: true, value: "me" + rawUser + "@meti.ai" };
+  }
+  return { valid: false, value: "" };
+}
+
+function canUseClipboardApi() {
+  return Boolean(navigator.clipboard && typeof navigator.clipboard.writeText === 'function');
+}
+
+function setModalHint(text, color) {
+  modalHint.textContent = text;
+  modalHint.style.color = color;
+}
+
+function selectMessageText() {
+  if (!window.getSelection || !document.createRange) return;
+  const range = document.createRange();
+  range.selectNodeContents(modalMessage);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+function showModal(enMsg, arMsg) {
+  lastFocusedEl = document.activeElement;
+  modalMessage.textContent = enMsg;
+  modalAr.textContent = arMsg;
+  setModalHint("Copy the message below for GULP:", "#cbd5e1");
+  customModal.style.display = 'flex';
+  copyBtn.focus();
+
+  if (enMsg && canUseClipboardApi()) {
+    navigator.clipboard.writeText(enMsg).then(() => {
+      setModalHint("✔ Copied to clipboard! Paste in GULP:", "#00E676");
+    }).catch(() => {
+      setModalHint("Auto-copy blocked — select the text below and press Ctrl+C / Cmd+C:", "#ffd43b");
+    });
+  }
+}
+
+function closeModal() {
+  clearTimeout(copyResetTimer);
+  copyBtn.textContent = "Copy Again";
+  customModal.style.display = 'none';
+  if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+    lastFocusedEl.focus();
+  }
+}
+
+function copyModalMessage() {
+  const text = modalMessage.textContent;
+  if (!text) return;
+
+  if (!canUseClipboardApi()) {
+    selectMessageText();
+    setModalHint("Clipboard unavailable here — text selected. Press Ctrl+C / Cmd+C:", "#ffd43b");
+    return;
+  }
+
+  navigator.clipboard.writeText(text).then(() => {
+    setModalHint("✔ Copied to clipboard! Paste in GULP:", "#00E676");
+    clearTimeout(copyResetTimer);
+    copyBtn.textContent = "Copied!";
+    copyResetTimer = setTimeout(() => {
+      copyBtn.textContent = "Copy Again";
+    }, 1200);
+  }).catch(() => {
+    selectMessageText();
+    setModalHint("Copy blocked — text selected. Press Ctrl+C / Cmd+C:", "#ffd43b");
+  });
+}
+
+function resetFormState() {
+  form.reset();
+  resetAutoFillFlags();
+  selectedId = null;
+  skipSearch.value = "";
+  frameStartInput.value = "";
+  frameEndInput.value = "";
+  setActiveCategoryTab("all");
+  renderCards();
+  updatePreview();
+  setTimestamp();
+}
+
+// Event listeners
+copyBtn.addEventListener('click', copyModalMessage);
+closeBtn.addEventListener('click', closeModal);
+
+customModal.addEventListener('click', (e) => {
+  if (e.target === customModal) closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && customModal.style.display === 'flex') {
+    closeModal();
+  }
+});
+
+labelerNameInput.addEventListener('input', () => {
+  labelerNameInput.value = labelerNameInput.value.replace(/[^a-zA-Z\s]/g, '');
+});
+
+userInput.addEventListener('input', () => {
+  userInput.value = userInput.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+});
+
+qcNameInput.addEventListener('input', () => {
+  qcNameInput.value = qcNameInput.value.replace(/[^a-zA-Z\s]/g, '');
+});
+
+taskIdInput.addEventListener('input', () => {
+  autoFilledFields.taskId = false;
+});
+
+taskTypeSelect.addEventListener('change', () => {
+  autoFilledFields.taskType = false;
+});
+
+modalitySelect.addEventListener('change', () => {
+  autoFilledFields.modality = false;
+});
+
+passSelect.addEventListener('change', () => {
+  autoFilledFields.passStatus = false;
+});
+
+taskLinkInput.addEventListener('input', () => {
+  const url = taskLinkInput.value;
+  const match = url.match(/\/id\/(\d+)/);
+
+  if (match && match[1]) {
+    taskIdInput.value = match[1];
+    autoFilledFields.taskId = true;
+  } else if (autoFilledFields.taskId) {
+    taskIdInput.value = "";
+    autoFilledFields.taskId = false;
+  }
+
+  if (/SellIvandarQA/i.test(url)) {
+    taskTypeSelect.value = 'Lane Line';
+    modalitySelect.value = 'LIDAR QA';
+    passSelect.value = 'QA';
+    autoFilledFields.taskType = true;
+    autoFilledFields.modality = true;
+    autoFilledFields.passStatus = true;
+  } else {
+    if (autoFilledFields.taskType) {
+      taskTypeSelect.value = "";
+      autoFilledFields.taskType = false;
+    }
+    if (autoFilledFields.modality) {
+      modalitySelect.value = "";
+      autoFilledFields.modality = false;
+    }
+    if (autoFilledFields.passStatus) {
+      passSelect.value = "";
+      autoFilledFields.passStatus = false;
+    }
+  }
+});
+
+filterTabs.addEventListener('click', (e) => {
+  const tabBtn = e.target.closest('.tab-btn');
+  if (!tabBtn) return;
+  setActiveCategoryTab(tabBtn.dataset.cat);
+  renderCards();
+});
+
+skipSearch.addEventListener('input', renderCards);
+skipSearch.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') e.preventDefault();
+});
+
+frameStartInput.addEventListener('input', () => {
+  validateFrame(frameStartInput);
+  updatePreview();
+});
+
+frameEndInput.addEventListener('input', () => {
+  validateFrame(frameEndInput);
+  updatePreview();
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!WEB_APP_URL || WEB_APP_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT")) {
+    setStatus('Error: لسه محطيتش لينك الـ Web App في كود الـ HTML.', 'error');
+    return;
+  }
+
+  const cleanLabeler = labelerNameInput.value.trim();
+  const cleanQc = qcNameInput.value.trim();
+  const cleanTaskId = taskIdInput.value.trim();
+  if (!cleanLabeler || !cleanQc || !cleanTaskId) {
+    setStatus('Error: Labeler Name, QC Name, and Task ID cannot be blank.', 'error');
+    return;
+  }
+
+  const userResult = formatUser(userInput.value);
+  if (!userResult.valid) {
+    setStatus('Error: User must be 6 digits or me+6 digits.', 'error');
+    userInput.focus();
+    return;
+  }
+
+  const item = getSelectedItem();
+  if (!item) {
+    setStatus('Error: اختار سبب Skip من الكروت الأول.', 'error');
+    skipSearch.focus();
+    return;
+  }
+
+  const frameState = item.frames ? getFrameState() : { valid: true, start: null, end: null, error: "" };
+  if (!frameState.valid) {
+    updatePreview();
+    setStatus('Error: ' + frameState.error, 'error');
+    if (frameStartInput.value.trim() === "" && frameEndInput.value.trim() !== "") {
+      frameStartInput.focus();
+    } else {
+      frameEndInput.focus();
+    }
+    return;
+  }
+
+  const copyMsg = buildCopyText(item, frameState);
+  const arMsg = buildArabicText(item, frameState);
+  const payload = {
+    timestamp: timestampInput.value,
+    labelerName: formatNameCase(cleanLabeler),
+    user: userResult.value,
+    qcName: formatNameCase(cleanQc),
+    taskLink: taskLinkInput.value.trim(),
+    taskId: cleanTaskId,
+    taskType: taskTypeSelect.value,
+    queueName: queueNameSelect.value,
+    modality: modalitySelect.value,
+    passStatus: passSelect.value,
+    shift: shiftSelect.value,
+    gulpSkip: item.skip,
+    issue: item.issue,
+    edgeCaseDesc: copyMsg,
+    moreDescription: moreDescInput.value.trim()
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "⏳ Submitting...";
+  setStatus("Sending to database...", "info");
+
+  try {
+    const response = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+    if (!response.ok || result.status !== "success") {
+      throw new Error(result.message || "Failed to save data.");
+    }
+
+    setStatus("✅ Saved to Google Sheet successfully!", "success");
+    resetFormState();
+    showModal(copyMsg, arMsg);
+  } catch (err) {
+    setStatus("Error: " + (err.message || "Connection failed. Please try again."), "error");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Skip Task";
+  }
+});
+
+setTimestamp();
+setInterval(setTimestamp, 1000);
+renderCards();
+</script>
+</body>
+</html>
