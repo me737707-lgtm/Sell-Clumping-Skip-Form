@@ -29,7 +29,38 @@ body {
 }
 
 h1 { text-align: center; margin-bottom: 5px; font-size: 2rem; font-weight: 700; color: #00D4FF; }
-.prayer-text { text-align: center; margin-bottom: 24px; font-size: 1rem; color: #cbd5e0; font-weight: 600; direction: rtl; }
+.prayer-text { text-align: center; margin-bottom: 18px; font-size: 1rem; color: #cbd5e0; font-weight: 600; direction: rtl; }
+
+.cache-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(0, 212, 255, 0.08);
+  border: 1px solid rgba(0, 212, 255, 0.22);
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin-bottom: 20px;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  direction: rtl;
+}
+.clear-cache-btn {
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 7px;
+  background: rgba(255, 107, 107, 0.16);
+  color: #ff8787;
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.clear-cache-btn:hover {
+  background: #ff6b6b;
+  color: #fff;
+}
 
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .full-width { grid-column: 1 / -1; }
@@ -223,6 +254,11 @@ button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
   <h1>Sell Clumping Skip Form</h1>
   <p class="prayer-text">❤️ ادعوا لأخونا علي ويكا بالرحمة والمغفرة ❤️</p>
 
+  <div class="cache-bar">
+    <span>💾 بياناتك (الاسم، اليوزر، الـ QC، الشيفت، وإعدادات الـ Queue) بتتحفظ تلقائي على جهازك عشان متعيدش كتابتها.</span>
+    <button type="button" id="clearCacheBtn" class="clear-cache-btn">مسح البيانات المحفوظة</button>
+  </div>
+
   <form id="taskForm" autocomplete="off">
     <div class="form-grid">
       <div class="form-group full-width">
@@ -368,6 +404,7 @@ button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
 
 <script>
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYGpkFhpfdkNCv3agAYe9BlZnnyK1DAZY8tsBAAHYI5gyHhiRfVTzJf-C10nAQZL-o/exec";
+const USER_CACHE_KEY = "sell_clumping_skip_user_cache_v1";
 
 const SHEET_SKIPS = [
   // Map & Tool Issues (5)
@@ -427,6 +464,7 @@ const autoFilledFields = {
 
 const form = document.getElementById('taskForm');
 const submitBtn = document.getElementById('submitBtn');
+const clearCacheBtn = document.getElementById('clearCacheBtn');
 const timestampInput = document.getElementById('timestamp');
 const taskLinkInput = document.getElementById('taskLink');
 const taskIdInput = document.getElementById('taskId');
@@ -460,6 +498,63 @@ const modalAr = document.getElementById('modalAr');
 const modalHint = document.getElementById('modalHint');
 const copyBtn = document.getElementById('copyBtn');
 const closeBtn = document.getElementById('closeBtn');
+
+const CACHED_FIELDS = [
+  { key: "labelerName", el: labelerNameInput, type: "input" },
+  { key: "userInput", el: userInput, type: "input" },
+  { key: "qcName", el: qcNameInput, type: "input" },
+  { key: "shift", el: shiftSelect, type: "select" },
+  { key: "taskType", el: taskTypeSelect, type: "select" },
+  { key: "queueName", el: queueNameSelect, type: "select" },
+  { key: "modality", el: modalitySelect, type: "select" },
+  { key: "passStatus", el: passSelect, type: "select" }
+];
+
+function saveUserCache() {
+  try {
+    const cache = {};
+    CACHED_FIELDS.forEach(f => {
+      cache[f.key] = f.el.value;
+    });
+    localStorage.setItem(USER_CACHE_KEY, JSON.stringify(cache));
+  } catch (e) {
+    // Ignore storage errors in private browsing
+  }
+}
+
+function loadUserCache() {
+  try {
+    const raw = localStorage.getItem(USER_CACHE_KEY);
+    if (!raw) return;
+    const cache = JSON.parse(raw);
+    if (!cache || typeof cache !== "object") return;
+
+    CACHED_FIELDS.forEach(f => {
+      const savedVal = cache[f.key];
+      if (!savedVal) return;
+      if (f.type === "select") {
+        const optionExists = Array.from(f.el.options).some(opt => opt.value === savedVal);
+        if (optionExists) f.el.value = savedVal;
+      } else {
+        f.el.value = savedVal;
+      }
+    });
+  } catch (e) {
+    // Ignore storage errors
+  }
+}
+
+function clearUserCache() {
+  try {
+    localStorage.removeItem(USER_CACHE_KEY);
+  } catch (e) {
+    // Ignore storage errors
+  }
+  CACHED_FIELDS.forEach(f => {
+    f.el.value = "";
+  });
+  setStatus("تم مسح البيانات المحفوظة من الجهاز.", "info");
+}
 
 function getSelectedItem() {
   return SHEET_SKIPS.find(i => i.id === selectedId) || null;
@@ -717,8 +812,11 @@ function copyModalMessage() {
   });
 }
 
-function resetFormState() {
-  form.reset();
+// يمسح بيانات التاسك بس ويسيب بيانات اليوزر المحفوظة زي ما هي
+function resetTaskFieldsOnly() {
+  taskLinkInput.value = "";
+  taskIdInput.value = "";
+  moreDescInput.value = "";
   resetAutoFillFlags();
   selectedId = null;
   skipSearch.value = "";
@@ -731,6 +829,7 @@ function resetFormState() {
 }
 
 // Event listeners
+clearCacheBtn.addEventListener('click', clearUserCache);
 copyBtn.addEventListener('click', copyModalMessage);
 closeBtn.addEventListener('click', closeModal);
 
@@ -746,14 +845,21 @@ document.addEventListener('keydown', (e) => {
 
 labelerNameInput.addEventListener('input', () => {
   labelerNameInput.value = labelerNameInput.value.replace(/[^a-zA-Z\s]/g, '');
+  saveUserCache();
 });
 
 userInput.addEventListener('input', () => {
   userInput.value = userInput.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  saveUserCache();
 });
 
 qcNameInput.addEventListener('input', () => {
   qcNameInput.value = qcNameInput.value.replace(/[^a-zA-Z\s]/g, '');
+  saveUserCache();
+});
+
+[shiftSelect, taskTypeSelect, queueNameSelect, modalitySelect, passSelect].forEach(sel => {
+  sel.addEventListener('change', saveUserCache);
 });
 
 taskIdInput.addEventListener('input', () => {
@@ -844,6 +950,8 @@ form.addEventListener('submit', async (e) => {
     return;
   }
 
+  saveUserCache();
+
   const copyMsg = buildCopyText(item, frameState);
   const arMsg = buildArabicText(item, frameState);
   const payload = {
@@ -883,7 +991,7 @@ form.addEventListener('submit', async (e) => {
     }
 
     setStatus("✅ Saved to Google Sheet successfully!", "success");
-    resetFormState();
+    resetTaskFieldsOnly();
     showModal(copyMsg, arMsg);
   } catch (err) {
     setStatus("Error: " + (err.message || "Connection failed. Please try again."), "error");
@@ -893,6 +1001,7 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
+loadUserCache();
 setTimestamp();
 setInterval(setTimestamp, 1000);
 renderCards();
