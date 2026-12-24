@@ -233,7 +233,7 @@ button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
       <div class="form-group">
         <label for="taskLink">Task Link <span>*</span></label>
         <input type="url" id="taskLink" name="taskLink" placeholder="Paste labeling link here..." required>
-        <small>Auto-fills Task ID &amp; QA fields if QA link</small>
+        <small>Auto-fills Task ID from link</small>
       </div>
 
       <div class="form-group">
@@ -309,7 +309,7 @@ button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
           <button type="button" class="tab-btn active" data-cat="all">الكل (37)</button>
           <button type="button" class="tab-btn" data-cat="not_freeway">Not a Freeway (7)</button>
           <button type="button" class="tab-btn" data-cat="lidar">Lidar &amp; Sensors (14)</button>
-          <button type="button" class="tab-btn" data-cat="camera">Bad Camera Projection (11)</button>
+          <button type="button" class="tab-btn" data-cat="camera">Camera Projection Issue (11)</button>
           <button type="button" class="tab-btn" data-cat="edge">Map &amp; Tool Issues (5)</button>
         </div>
 
@@ -367,54 +367,53 @@ button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
 </div>
 
 <script>
-// حط لينك الـ Web App بتاعك هنا بعد ما تعمل Deploy لـ code.gs
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyYGpkFhpfdkNCv3agAYe9BlZnnyK1DAZY8tsBAAHYI5gyHhiRfVTzJf-C10nAQZL-o/exec";
 
 const SHEET_SKIPS = [
   // Map & Tool Issues (5)
-  { id: 1, cat: "edge", skip: "Other", issue: "edge case: Map issue", desc: "Map Issue: The surface/elevation data is corrupted, making it impossible to label that section accurately.", ar: "مشكلة في الخريطة: بيانات السطح أو الارتفاع (surface/elevation) بايظة، وده بيخلي رسم أو تصنيف الحارات بدقة في الجزء ده مستحيل." },
-  { id: 2, cat: "edge", skip: "Other", issue: "edge case: Map issue", desc: "Missed information: Map visibility is occluded due to snow, rain, or obstructing objects, preventing accurate lane labeling.", ar: "نقص في البيانات: الرؤية في الخريطة مش واضحة أو متغطية بسبب تلج أو مطر أو عوائق، وده بيمنع تصنيف الحارات بدقة." },
-  { id: 3, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Tool Issue: Lane arrows are floating in the air (above the road surface)", ar: "مشكلة في الأداة (Tool): أسهم الحارات طالعة طايرة في الهواء فوق سطح الطريق." },
-  { id: 4, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Tool Issue: Arrows overlap other dashed lines and extend outside the lane boundaries", ar: "مشكلة في الأداة (Tool): الأسهم داخلة في الخطوط المتقطعة التانية وطالعة بره حدود الحارة." },
-  { id: 5, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Create Lane fails even though the scenario is drawn accurately.", ar: "مشكلة في الأداة (Tool): زرار Create Lane مش شغال أو بيفشل مع إن السيناريو مرسوم صح." },
+  { id: 1, cat: "edge", skip: "Other", issue: "edge case: Map issue", desc: "Map Issue: The surface/elevation data is corrupted, making it impossible to label that section accurately.", ar: "مشكلة في الـmap: مشكلة في سطح الطريق اللي الav بتمشي فيه و ده بيخلي عمل label للـtask شبه مستحيل" },
+  { id: 2, cat: "edge", skip: "Other", issue: "edge case: Map issue", desc: "Missed information: Map visibility is occluded due to snow, rain, or obstructing objects, preventing accurate lane labeling.", ar: "نقص في الـ Data: الرؤية في الخريطة مش واضحة أو متغطية بسبب تلج أو مطر أو عوائق، وده بيصعب عمل label للحارات بدقة." },
+  { id: 3, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Tool Issue: Lane arrows are floating in the air (above the road surface)", ar: "مشكلة في (Tool): أسهم الحارات طايرة في الهواء فوق سطح الطريق." },
+  { id: 4, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Tool Issue: Arrows overlap other dashed lines and extend outside the lane boundaries", ar: "مشكلة في (Tool): الأسهم داخلة في الحاره اللي جمبها" },
+  { id: 5, cat: "edge", skip: "Other", issue: "edge case: Tool issue", desc: "Create Lane fails even though the scenario is drawn accurately.", ar: "مشكلة في (Tool): زرار Create Lane مش شغال أو مش بيربط مع إن السيناريو مرسوم صح." },
 
   // Not a Freeway (7)
-  { id: 6, cat: "not_freeway", skip: "Not a Freeway", issue: "Traffic Lights", desc: "Traffic Lights: Traffic Light present in Lidar range.", ar: "مش طريق سريع: فيه Traffic Light (إشارة مرور) جوه نطاق الـ Lidar." },
-  { id: 7, cat: "not_freeway", skip: "Not a Freeway", issue: "Intersections", desc: "Intersections: Road intersection present in Lidar range.", ar: "مش طريق سريع: فيه تقاطع طرق (Intersection) جوه نطاق الـ Lidar." },
-  { id: 8, cat: "not_freeway", skip: "Not a Freeway", issue: "Driveways", desc: "Driveways", ar: "مش طريق سريع: فيه مداخل عربيات أو ممرات فرعية (Driveways)." },
-  { id: 9, cat: "not_freeway", skip: "Not a Freeway", issue: "Tollbooth", desc: "Tollbooth: Tollbooth present in Lidar range.", ar: "مش طريق سريع: فيه Tollbooth (بوابة كارتة) جوه نطاق الـ Lidar." },
-  { id: 10, cat: "not_freeway", skip: "Not a Freeway", issue: "Pedestrian Crosswalk", desc: "Pedestrian crosswalk present at an intersection.", ar: "مش طريق سريع: فيه ممر مشاة (Pedestrian crosswalk) عند التقاطع." },
-  { id: 11, cat: "not_freeway", skip: "Not a Freeway", issue: "Stop Sign", desc: "AV is stopped at an intersection by a Stop Sign (even on an on/off-ramp).", ar: "مش طريق سريع: العربية (AV) واقفة عند تقاطع بسبب علامة Stop Sign، حتى لو على مطلع أو منزل طريق (on/off-ramp)." },
-  { id: 12, cat: "not_freeway", skip: "Not a Freeway", issue: "Turn Lanes", desc: "Presence of turn lanes on the AV's main road.", ar: "مش طريق سريع: فيه حارات لف أو انعطاف (Turn lanes) على الطريق الرئيسي بتاع العربية (AV)." },
+  { id: 6, cat: "not_freeway", skip: "Not a Freeway", issue: "Traffic Lights", desc: "Traffic Lights: Traffic Light present in Lidar range.", ar: "(Not a Freeway): فيه Traffic Light (إشارة مرور) جوه نطاق الـ Lidar." },
+  { id: 7, cat: "not_freeway", skip: "Not a Freeway", issue: "Intersections", desc: "Intersections: Road intersection present in Lidar range.", ar: "(Not a Freeway): فيه تقاطع طرق (Intersection) جوه نطاق الـ Lidar." },
+  { id: 8, cat: "not_freeway", skip: "Not a Freeway", issue: "Driveways", desc: "Driveways", ar: "(Not a Freeway): فيه مداخل عربيات أو ممرات فرعية (Driveways)." },
+  { id: 9, cat: "not_freeway", skip: "Not a Freeway", issue: "Tollbooth", desc: "Tollbooth: Tollbooth present in Lidar range.", ar: "(Not a Freeway): فيه Tollbooth (بوابة كارتة) جوه نطاق الـ Lidar." },
+  { id: 10, cat: "not_freeway", skip: "Not a Freeway", issue: "Pedestrian Crosswalk", desc: "Pedestrian crosswalk present at an intersection.", ar: "(Not a Freeway): فيه ممر مشاة (Pedestrian crosswalk) عند التقاطع." },
+  { id: 11, cat: "not_freeway", skip: "Not a Freeway", issue: "Stop Sign", desc: "AV is stopped at an intersection by a Stop Sign (even on an on/off-ramp).", ar: "(Not a Freeway): العربية (AV) واقفة عند تقاطع بسبب علامة Stop Sign، حتى لو على مدخل أو مخرج طريق (on/off-ramp)." },
+  { id: 12, cat: "not_freeway", skip: "Not a Freeway", issue: "Turn Lanes", desc: "Presence of turn lanes on the AV's main road.", ar: "(Not a Freeway): فيه حارات لف أو انعطاف (Turn lanes) على الطريق الرئيسي بتاع العربية (AV)." },
 
   // Lidar & Sensors (14)
-  { id: 13, cat: "lidar", frames: true, skip: "Lidar Points Shift Vertically", issue: "Lidar Points Shift Vertically", desc: "Lidar points move up and down on frames 50-80.", ar: "تحرك نقاط الـ Lidar لفوق وتحت: نقط الـ Lidar بتتحرك لفوق وتحت (مثلاً في Frames 50-80)." },
-  { id: 14, cat: "lidar", frames: true, skip: "Other", issue: "Lidar Shift Horizontally", desc: "Lidar points move right and left on frames 50-80", ar: "تحرك نقاط الـ Lidar يمين وشمال: نقط الـ Lidar بتتحرك يمين وشمال (مثلاً في Frames 50-80)." },
-  { id: 15, cat: "lidar", skip: "Other", issue: "Lidar Roll Movement", desc: "Lidar points roll or wobble on opposite sides for 1+ frames (~0.15 to 0.25+ meters).", ar: "حركة Roll في الـ Lidar: نقط الـ Lidar بتميل أو بتتهز على الجنبين عكس بعض لمدة Frame واحد أو أكتر (حوالي 0.15 لـ 0.25+ متر)." },
-  { id: 16, cat: "lidar", skip: "Other", issue: "Lidar Moguls", desc: "Moguls: many small, identifiable vertical point movements of moderate to low magnitude (15-20 cm).", ar: "تموجات الـ Lidar (Moguls): حركات صغيرة ومتكررة لفوق وتحت في نقط الـ Lidar بمقدار بسيط أو متوسط (15-20 سم)." },
-  { id: 17, cat: "lidar", skip: "Other", issue: "Craters", desc: "Crater (deep crevasse or hole) present in the AV's path lanes or exit ramp lanes.", ar: "Craters: فيه حفرة غويطة أو فجوة في حارات مسار العربية (AV) أو حارات المخرج (exit ramp)." },
-  { id: 18, cat: "lidar", skip: "Other", issue: "Degraded Lidar Returns", desc: "There is a duplicate of the same objects due to an issue with the sensors", ar: "مشكلة في قرايات الـ Lidar: نفس الأجسام متكررة (duplicate) بسبب مشكلة في الحساسات (sensors)." },
-  { id: 19, cat: "lidar", skip: "Other", issue: "Degraded Lidar Returns", desc: "The point density is low for the sensor (lidar_gt_long_front) or (lidar_gt_short_front)", ar: "مشكلة في قرايات الـ Lidar: كثافة النقط قليلة في حساس (lidar_gt_long_front) أو (lidar_gt_short_front)." },
-  { id: 20, cat: "lidar", skip: "Other", issue: "Generated incorrectly", desc: "Auto-generated lanes overlap or deviate from road markings", ar: "توليد غلط (Generated incorrectly): الحارات اللي اتعملت أوتوماتيك داخلة في علامات الطريق أو بعيدة عنها." },
-  { id: 21, cat: "lidar", skip: "Other", issue: "all sensors", desc: "There are few points in all LiDAR sensors.", ar: "النقط قليلة في كل حساسات الـ LiDAR." },
-  { id: 22, cat: "lidar", skip: "Other", issue: "lidar_gt_long_front", desc: "There are few points in the lidar_gt_long_front Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الأمامي الطويل (lidar_gt_long_front)." },
-  { id: 23, cat: "lidar", skip: "Other", issue: "lidar_gt_long_rear", desc: "There are few points in the lidar_gt_long_rear Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الخلفي الطويل (lidar_gt_long_rear)." },
-  { id: 24, cat: "lidar", skip: "Other", issue: "lidar_gt_short_rear_left", desc: "There are few points in the lidar_gt_short_rear_left Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الخلفي الشمال القصير (lidar_gt_short_rear_left)." },
-  { id: 25, cat: "lidar", skip: "Other", issue: "lidar_gt_short_rear_right", desc: "There are few points in the lidar_gt_short_rear_right Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الخلفي اليمين القصير (lidar_gt_short_rear_right)." },
-  { id: 26, cat: "lidar", skip: "Other", issue: "lidar_main_front", desc: "There are few points in the lidar_main_front Lidar sensor.", ar: "النقط قليلة في حساس الـ Lidar الأمامي الرئيسي (lidar_main_front)." },
+  { id: 13, cat: "lidar", skip: "Degraded Lidar Returns", issue: "Degraded Lidar Returns", desc: "There is a duplicate of the same objects due to an issue with the sensors", ar: "مشكلة في الlidar points: بتاثر علي العربيات و بتكون ظاهره dublicated بسبب مشكله من الsensor" },
+  { id: 14, cat: "lidar", skip: "Degraded Lidar Returns", issue: "Degraded Lidar Returns", desc: "The point density is low for the sensor (lidar_gt_long_front) or (lidar_gt_short_front)", ar: "مشكلة في الlidar points: كثافة الـlidar points قليلة في (lidar_gt_long_front) أو (lidar_gt_short_front)." },
+  { id: 15, cat: "lidar", skip: "Degraded Lidar Returns", issue: "all sensors", desc: "There are few points in all LiDAR sensors.", ar: "الـlidar points قليلة في كل الsensor الـ LiDAR." },
+  { id: 16, cat: "lidar", skip: "Degraded Lidar Returns", issue: "lidar_gt_long_front", desc: "There are few points in the lidar_gt_long_front Lidar sensor.", ar: "الـlidar points قليلة في الsensor الـ Lidar (lidar_gt_long_front)." },
+  { id: 17, cat: "lidar", skip: "Degraded Lidar Returns", issue: "lidar_gt_long_rear", desc: "There are few points in the lidar_gt_long_rear Lidar sensor.", ar: "الـlidar points قليلة في الsensor الـ Lidar (lidar_gt_long_rear)." },
+  { id: 18, cat: "lidar", skip: "Degraded Lidar Returns", issue: "lidar_gt_short_rear_left", desc: "There are few points in the lidar_gt_short_rear_left Lidar sensor.", ar: "الـlidar points قليلة في الsensor الـ Lidar (lidar_gt_short_rear_left)." },
+  { id: 19, cat: "lidar", skip: "Degraded Lidar Returns", issue: "lidar_gt_short_rear_right", desc: "There are few points in the lidar_gt_short_rear_right Lidar sensor.", ar: "الـlidar points قليلة في الsensor الـ Lidar (lidar_gt_short_rear_right)." },
+  { id: 20, cat: "lidar", skip: "Degraded Lidar Returns", issue: "lidar_main_front", desc: "There are few points in the lidar_main_front Lidar sensor.", ar: "الـlidar points قليلة في الsensor الـ Lidar (lidar_main_front)." },
+  { id: 21, cat: "lidar", frames: true, skip: "Lidar Points Shift Vertically", issue: "Lidar Points Shift Vertically", desc: "Lidar points move up and down on frames 50-80.", ar: "تحرك نقاط الـ Lidar لفوق وتحت: نقط الـ Lidar بتتحرك لفوق وتحت (مثلاً في Frames 50-80)." },
+  { id: 22, cat: "lidar", frames: true, skip: "Other", issue: "Lidar Shift Horizontally", desc: "Lidar points move right and left on frames 50-80", ar: "تحرك نقاط الـ Lidar يمين وشمال: نقط الـ Lidar بتتحرك يمين وشمال (مثلاً في Frames 50-80)." },
+  { id: 23, cat: "lidar", skip: "Other", issue: "Lidar Roll Movement", desc: "Lidar points roll or wobble on opposite sides for 1+ frames (~0.15 to 0.25+ meters).", ar: "حركة Roll في الـ Lidar: نقط الـ Lidar بتميل أو بتتهز على الجنبين عكس بعض لمدة Frame واحد أو أكتر (حوالي 0.15 لـ 0.25+ متر)." },
+  { id: 24, cat: "lidar", skip: "Other", issue: "Lidar Moguls", desc: "Moguls: many small, identifiable vertical point movements of moderate to low magnitude (15-20 cm).", ar: "تموجات الـ Lidar (Moguls): حركات صغيرة ومتكررة لفوق وتحت في نقط الـ Lidar بمقدار بسيط أو متوسط (15-20 سم)." },
+  { id: 25, cat: "lidar", skip: "Other", issue: "Craters", desc: "Crater (deep crevasse or hole) present in the AV's path lanes or exit ramp lanes.", ar: "Craters: فيه حفرة أو فجوة في حارات مسار العربية (AV) أو حارات المخرج (exit ramp)." },
+  { id: 26, cat: "lidar", skip: "Other", issue: "Generated incorrectly", desc: "Auto-generated lanes overlap or deviate from road markings", ar: "(Generated incorrectly)" },
 
-  // Bad Camera Projection (11)
-  { id: 27, cat: "camera", skip: "bad camera projection", issue: "All Cameras", desc: "Bad camera projection in all cameras.", ar: "Projection وحش (تطابق مش مظبوط) في كل الكاميرات." },
-  { id: 28, cat: "camera", skip: "bad camera projection", issue: "Main Narrow Front", desc: "Bad camera projection in Main Narrow Front camera.", ar: "Projection وحش في كاميرا Main Narrow Front." },
-  { id: 29, cat: "camera", skip: "bad camera projection", issue: "Main Wide Front", desc: "Bad camera projection in Main Wide Front camera.", ar: "Projection وحش في كاميرا Main Wide Front." },
-  { id: 30, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear Right", desc: "Bad camera projection in Main Medium Rear Right camera.", ar: "Projection وحش في كاميرا Main Medium Rear Right." },
-  { id: 31, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear", desc: "Bad camera projection in Main Medium Rear camera.", ar: "Projection وحش في كاميرا Main Medium Rear." },
-  { id: 32, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear Left", desc: "Bad camera projection in Main Medium Rear Left camera.", ar: "Projection وحش في كاميرا Main Medium Rear Left." },
-  { id: 33, cat: "camera", skip: "bad camera projection", issue: "Main Narrow Front", desc: "Bad camera projection in Main Narrow Front camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Narrow Front (الـ Overlap أقل من 75% للـ Semi truck)." },
-  { id: 34, cat: "camera", skip: "bad camera projection", issue: "Main Wide Front", desc: "Bad camera projection in Main Wide Front camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Wide Front (الـ Overlap أقل من 75% للـ Semi truck)." },
-  { id: 35, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear Right", desc: "Bad camera projection in Main Medium Rear Right camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Medium Rear Right (الـ Overlap أقل من 75% للـ Semi truck)." },
-  { id: 36, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear", desc: "Bad camera projection in Main Medium Rear camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Medium Rear (الـ Overlap أقل من 75% للـ Semi truck)." },
-  { id: 37, cat: "camera", skip: "bad camera projection", issue: "Main Medium Rear Left", desc: "Bad camera projection in Main Medium Rear Left camera (less than 75% overlap for semi truck).", ar: "Projection وحش في كاميرا Main Medium Rear Left (الـ Overlap أقل من 75% للـ Semi truck)." }
+  // Camera Projection Issue (11)
+  { id: 27, cat: "camera", skip: "Camera projection issue", issue: "All Cameras", desc: "Bad camera projection in all cameras.", ar: "camera Projection (تطابق غير صحيح) في كل الكاميرات." },
+  { id: 28, cat: "camera", skip: "Camera projection issue", issue: "Main Narrow Front", desc: "Bad camera projection in Main Narrow Front camera.", ar: "camera Projection Main Narrow Front." },
+  { id: 29, cat: "camera", skip: "Camera projection issue", issue: "Main Wide Front", desc: "Bad camera projection in Main Wide Front camera.", ar: "camera Projection Main Wide Front." },
+  { id: 30, cat: "camera", skip: "Camera projection issue", issue: "Main Medium Rear Right", desc: "Bad camera projection in Main Medium Rear Right camera.", ar: "camera Projection Main Medium Rear Right." },
+  { id: 31, cat: "camera", skip: "Camera projection issue", issue: "Main Medium Rear", desc: "Bad camera projection in Main Medium Rear camera.", ar: "camera Projection Main Medium Rear." },
+  { id: 32, cat: "camera", skip: "Camera projection issue", issue: "Main Medium Rear Left", desc: "Bad camera projection in Main Medium Rear Left camera.", ar: "camera Projection Main Medium Rear Left." },
+  { id: 33, cat: "camera", skip: "Camera projection issue", issue: "Main Narrow Front", desc: "Bad camera projection in Main Narrow Front camera (less than 75% overlap for semi truck).", ar: "camera Projection Main Narrow Front (الـ Overlap أقل من 75% للـ Semi truck)." },
+  { id: 34, cat: "camera", skip: "Camera projection issue", issue: "Main Wide Front", desc: "Bad camera projection in Main Wide Front camera (less than 75% overlap for semi truck).", ar: "camera Projection Main Wide Front (الـ Overlap أقل من 75% للـ Semi truck)." },
+  { id: 35, cat: "camera", skip: "Camera projection issue", issue: "Main Medium Rear Right", desc: "Bad camera projection in Main Medium Rear Right camera (less than 75% overlap for semi truck).", ar: "camera Projection Main Medium Rear Right (الـ Overlap أقل من 75% للـ Semi truck)." },
+  { id: 36, cat: "camera", skip: "Camera projection issue", issue: "Main Medium Rear", desc: "Bad camera projection in Main Medium Rear camera (less than 75% overlap for semi truck).", ar: "camera Projection Main Medium Rear (الـ Overlap أقل من 75% للـ Semi truck)." },
+  { id: 37, cat: "camera", skip: "Camera projection issue", issue: "Main Medium Rear Left", desc: "Bad camera projection in Main Medium Rear Left camera (less than 75% overlap for semi truck).", ar: "camera Projection Main Medium Rear Left (الـ Overlap أقل من 75% للـ Semi truck)." }
 ];
 
 let currentCat = "all";
@@ -423,10 +422,7 @@ let copyResetTimer = null;
 let lastFocusedEl = null;
 
 const autoFilledFields = {
-  taskId: false,
-  taskType: false,
-  modality: false,
-  passStatus: false
+  taskId: false
 };
 
 const form = document.getElementById('taskForm');
@@ -632,9 +628,6 @@ function setTimestamp() {
 
 function resetAutoFillFlags() {
   autoFilledFields.taskId = false;
-  autoFilledFields.taskType = false;
-  autoFilledFields.modality = false;
-  autoFilledFields.passStatus = false;
 }
 
 function setStatus(msg, type) {
@@ -767,18 +760,6 @@ taskIdInput.addEventListener('input', () => {
   autoFilledFields.taskId = false;
 });
 
-taskTypeSelect.addEventListener('change', () => {
-  autoFilledFields.taskType = false;
-});
-
-modalitySelect.addEventListener('change', () => {
-  autoFilledFields.modality = false;
-});
-
-passSelect.addEventListener('change', () => {
-  autoFilledFields.passStatus = false;
-});
-
 taskLinkInput.addEventListener('input', () => {
   const url = taskLinkInput.value;
   const match = url.match(/\/id\/(\d+)/);
@@ -789,28 +770,6 @@ taskLinkInput.addEventListener('input', () => {
   } else if (autoFilledFields.taskId) {
     taskIdInput.value = "";
     autoFilledFields.taskId = false;
-  }
-
-  if (/SellIvandarQA/i.test(url)) {
-    taskTypeSelect.value = 'Lane Line';
-    modalitySelect.value = 'LIDAR QA';
-    passSelect.value = 'QA';
-    autoFilledFields.taskType = true;
-    autoFilledFields.modality = true;
-    autoFilledFields.passStatus = true;
-  } else {
-    if (autoFilledFields.taskType) {
-      taskTypeSelect.value = "";
-      autoFilledFields.taskType = false;
-    }
-    if (autoFilledFields.modality) {
-      modalitySelect.value = "";
-      autoFilledFields.modality = false;
-    }
-    if (autoFilledFields.passStatus) {
-      passSelect.value = "";
-      autoFilledFields.passStatus = false;
-    }
   }
 });
 
@@ -843,17 +802,19 @@ form.addEventListener('submit', async (e) => {
     setStatus('Error: لسه محطيتش لينك الـ Web App في كود الـ HTML.', 'error');
     return;
   }
-const cleanMoreDesc = moreDescInput.value.trim();
-  if (!cleanMoreDesc) {
-    setStatus('Error: More Description is required.', 'error');
-    moreDescInput.focus();
-    return;
-  }
+
   const cleanLabeler = labelerNameInput.value.trim();
   const cleanQc = qcNameInput.value.trim();
   const cleanTaskId = taskIdInput.value.trim();
   if (!cleanLabeler || !cleanQc || !cleanTaskId) {
     setStatus('Error: Labeler Name, QC Name, and Task ID cannot be blank.', 'error');
+    return;
+  }
+
+  const cleanMoreDesc = moreDescInput.value.trim();
+  if (!cleanMoreDesc) {
+    setStatus('Error: More Description is required.', 'error');
+    moreDescInput.focus();
     return;
   }
 
@@ -900,7 +861,7 @@ const cleanMoreDesc = moreDescInput.value.trim();
     gulpSkip: item.skip,
     issue: item.issue,
     edgeCaseDesc: copyMsg,
-    moreDescription: moreDescInput.value.trim()
+    moreDescription: cleanMoreDesc
   };
 
   submitBtn.disabled = true;
