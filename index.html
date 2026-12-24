@@ -1006,5 +1006,164 @@ setTimestamp();
 setInterval(setTimestamp, 1000);
 renderCards();
 </script>
+<script>
+// ===== طابور الإرسال: التاسك بيتحفظ على الجهاز لحد ما الشيت يأكد استلامه =====
+const PENDING_KEY = "sell_clumping_skip_pending_v1";
+statusPara.insertAdjacentHTML('afterend', '<div id="pendingBar" class="cache-bar" style="display:none;margin:12px 0 0"><span id="pendingText"></span><button type="button" id="retryBtn" class="clear-cache-btn">إعادة الإرسال الآن</button></div>');
+const pendingBar = document.getElementById('pendingBar');
+const pendingText = document.getElementById('pendingText');
+let memQueue = [];
+let storageOk = true;
+let sending = false;
+let retryTimer = null;
+let retryCount = 0;
+let modalId = null;
+
+function readPending() {
+  if (storageOk) {
+    try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); }
+    catch (e) { storageOk = false; }
+  }
+  return memQueue;
+}
+
+function writePending(queue) {
+  memQueue = queue;
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(queue)); }
+  catch (e) { storageOk = false; }
+  renderPending();
+}
+
+function renderPending() {
+  const queue = readPending();
+  const failed = queue.filter(p => p.error);
+  pendingBar.style.display = queue.length ? 'flex' : 'none';
+  pendingText.textContent = "⏳ " + queue.length + " تاسك لسه متسجلش في الشيت." +
+    (failed.length ? " (مرفوض: " + failed[0].error + ")" : "") +
+    (storageOk ? "" : " متقفلش الصفحة!");
+}
+
+function newId() {
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+async function send(payload) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const res = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function flushQueue() {
+  if (sending) return;
+  sending = true;
+  clearTimeout(retryTimer);
+  try {
+    let next;
+    while ((next = readPending().find(p => !p.error))) {
+      const id = next.payload.submissionId;
+      setStatus("Sending to database...", "info");
+      const result = await send(next.payload);
+      if (result.status === "success") {
+        writePending(readPending().filter(p => p.payload.submissionId !== id));
+        retryCount = 0;
+        setStatus("✅ Saved to Google Sheet successfully!", "success");
+        if (id === modalId) document.getElementById('modalTitle').textContent = "Submitted Successfully ✅";
+      } else if (result.retryable === false) {
+        writePending(readPending().map(p => p.payload.submissionId === id ? { ...p, error: result.message } : p));
+        setStatus("Error: " + result.message, "error");
+      } else {
+        throw new Error(result.message || "Failed to save data.");
+      }
+    }
+  } catch (err) {
+    // مهلة متزايدة + عشوائية عشان اليوزرات ميعيدوش في نفس اللحظة
+    const delay = Math.min(60000, 3000 * 2 ** retryCount++) + Math.random() * 3000;
+    setStatus("لسه متسجلش (" + err.message + "). هنعيد المحاولة تلقائي.", "error");
+    retryTimer = setTimeout(flushQueue, delay);
+  } finally {
+    sending = false;
+    renderPending();
+  }
+}
+
+document.getElementById('retryBtn').addEventListener('click', () => {
+  writePending(readPending().map(p => ({ payload: p.payload })));
+  flushQueue();
+});
+window.addEventListener('online', flushQueue);
+window.addEventListener('beforeunload', e => {
+  if (!storageOk && readPending().length) { e.preventDefault(); e.returnValue = ""; }
+});
+
+// يحافظ على مكان الـ scroll في الكروت بعد الاختيار
+const originalRenderCards = renderCards;
+renderCards = function () {
+  const top = cardsGrid.scrollTop;
+  originalRenderCards();
+  cardsGrid.scrollTop = top;
+};
+
+// بيستلم الـ submit قبل الكود القديم ويوقفه
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const labeler = labelerNameInput.value.trim();
+  const qc = qcNameInput.value.trim();
+  const taskId = taskIdInput.value.trim();
+  const more = moreDescInput.value.trim();
+  const user = formatUser(userInput.value);
+  const item = getSelectedItem();
+  const frames = item && item.frames ? getFrameState() : { valid: true, start: null, end: null };
+
+  if (!labeler || !qc || !taskId || !more) return setStatus('Error: املا كل الخانات المطلوبة.', 'error');
+  if (!user.valid) return setStatus('Error: User must be 6 digits or me+6 digits.', 'error');
+  if (!item) return setStatus('Error: اختار سبب Skip من الكروت الأول.', 'error');
+  if (!frames.valid) return setStatus('Error: ' + frames.error, 'error');
+
+  saveUserCache();
+  setTimestamp();
+  const copyMsg = buildCopyText(item, frames);
+  const payload = {
+    submissionId: newId(),
+    timestamp: timestampInput.value,
+    labelerName: formatNameCase(labeler),
+    user: user.value,
+    qcName: formatNameCase(qc),
+    taskLink: taskLinkInput.value.trim(),
+    taskId,
+    taskType: taskTypeSelect.value,
+    queueName: queueNameSelect.value,
+    modality: modalitySelect.value,
+    passStatus: passSelect.value,
+    shift: shiftSelect.value,
+    gulpSkip: item.skip,
+    issue: item.issue,
+    edgeCaseDesc: copyMsg,
+    moreDescription: more
+  };
+
+  writePending(readPending().concat({ payload }));
+  modalId = payload.submissionId;
+  const arMsg = buildArabicText(item, frames);
+  resetTaskFieldsOnly();
+  showModal(copyMsg, arMsg); // النسخ بيحصل فوراً مع الضغطة
+  document.getElementById('modalTitle').textContent = "جاري التسجيل في الشيت... ⏳";
+  flushQueue();
+}, true);
+
+renderPending();
+flushQueue();
+</script>
 </body>
 </html>
